@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Mizuki"/>
+<meta name="theme-color" content="#060E1A"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+<title>Mizuki App</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --n0:#060E1A;--n1:#0A1628;--n2:#112240;--n3:#1B3461;
+  --sky:#4A9CC7;--cyan:#64B8D4;--pale:#D4EAF5;
+  --muted:#5A7A96;--white:#F0F6FB;--dim:#2A4060;
+  --danger:#C7504A;--success:#4A9C7A;--warn:#C7A04A;
+  --safe-top:env(safe-area-inset-top);
+  --safe-bottom:env(safe-area-inset-bottom);
+}
+html,body{height:100%;overflow:hidden;background:var(--n0);}
+body{font-family:'Inter',sans-serif;color:var(--white);display:flex;flex-direction:column;}
+
+/* ===== SCREENS ===== */
+.screen{display:none;flex-direction:column;height:100%;width:100%;}
+.screen.active{display:flex;}
+
+/* ===== WIDGET SCREEN ===== */
+.widget-screen{background:#000;align-items:center;justify-content:center;gap:16px;padding:20px;}
+.widget-wrap{position:relative;width:100%;max-width:360px;}
+.widget-box{
+  width:100%;height:170px;border-radius:22px;
+  background:var(--n1);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:16px 20px;text-align:center;
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.time-big{font-family:'IM Fell English',serif;font-size:54px;color:#0d2035;letter-spacing:3px;font-variant-numeric:tabular-nums;line-height:1;}
+.wake-sub{font-size:9px;color:#0d2035;letter-spacing:3px;margin-top:8px;text-transform:uppercase;}
+.tap-hint{font-size:8px;color:#091828;letter-spacing:4px;text-transform:uppercase;margin-top:32px;}
+.st-tag{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.st-main{font-family:'IM Fell English',serif;font-size:26px;color:var(--white);line-height:1.1;margin-bottom:4px;}
+.st-sub{font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-bottom:10px;}
+.divider{width:24px;height:1px;background:var(--n3);margin:0 auto 10px;}
+.st-hint{font-size:7px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;}
+.work-btn{padding:7px 16px;border:1px solid var(--sky);border-radius:50px;background:transparent;color:var(--pale);font-size:9px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;}
+.w-left{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+
+.open-app-btn{
+  padding:12px 32px;border:1px solid var(--dim);border-radius:50px;
+  background:var(--n1);color:var(--muted);cursor:pointer;
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+}
+
+/* popup inside widget */
+.pop-ov{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(3,8,16,0.95);border-radius:22px;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;}
+.pop-box{width:100%;background:rgba(8,16,30,0.99);border-radius:16px;border:0.5px solid var(--dim);padding:20px 18px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.p-tag{font-size:7px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.p-title{font-family:'IM Fell English',serif;font-size:22px;color:var(--white);margin-bottom:6px;line-height:1.2;}
+.p-desc{font-size:10px;color:var(--muted);margin-bottom:16px;line-height:1.6;}
+.p-inp{width:100%;padding:8px;border:none;border-bottom:1px solid var(--sky);background:transparent;color:var(--white);font-size:24px;margin-bottom:4px;text-align:center;outline:none;letter-spacing:2px;font-family:'IM Fell English',serif;}
+.p-lbl{font-size:7px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;margin-top:12px;text-align:left;width:100%;}
+.p-btns{display:flex;gap:6px;margin-top:14px;width:100%;}
+.p-yes{flex:1;padding:10px;border:none;border-radius:50px;background:var(--sky);color:var(--n0);cursor:pointer;font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;}
+.p-no{flex:1;padding:10px;border:1px solid var(--dim);border-radius:50px;background:none;color:var(--muted);cursor:pointer;font-size:9px;letter-spacing:1px;text-transform:uppercase;}
+.scroll-picker{display:flex;align-items:center;justify-content:center;gap:5px;margin:10px 0;}
+.scroll-col{height:96px;overflow-y:scroll;width:54px;border:0.5px solid var(--dim);border-radius:8px;scrollbar-width:none;}
+.scroll-col::-webkit-scrollbar{display:none;}
+.scroll-opt{padding:8px 4px;text-align:center;font-size:16px;color:var(--muted);cursor:pointer;font-family:'IM Fell English',serif;}
+.scroll-opt.sel{color:var(--white);background:rgba(74,156,199,0.15);border-radius:5px;}
+.scroll-sep{font-size:20px;color:var(--muted);}
+.shop-pop-list{width:100%;max-height:120px;overflow-y:auto;margin:8px 0;}
+.shop-pop-it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--dim);}
+.shop-pop-it:last-child{border-bottom:none;}
+.shop-pop-lbl{flex:1;font-size:12px;color:var(--pale);}
+.shop-pop-chk{width:14px;height:14px;accent-color:var(--cyan);}
+
+/* ===== APP SCREEN ===== */
+.app-screen{background:var(--n0);}
+.app-header{padding:calc(var(--safe-top) + 14px) 16px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.app-header-title{font-family:'IM Fell English',serif;font-size:20px;color:var(--white);}
+.back-btn{padding:6px 14px;border:0.5px solid var(--dim);border-radius:50px;background:none;color:var(--muted);cursor:pointer;font-size:11px;letter-spacing:1px;}
+.app-tabs{display:flex;background:var(--n0);border-bottom:0.5px solid var(--dim);flex-shrink:0;overflow-x:auto;}
+.app-tabs::-webkit-scrollbar{display:none;}
+.app-tab{flex-shrink:0;padding:11px 12px;text-align:center;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+.app-tab.active{color:var(--sky);border-bottom-color:var(--sky);}
+.app-content{flex:1;overflow-y:auto;padding:14px;padding-bottom:calc(14px + var(--safe-bottom));}
+
+/* pages */
+.ap{display:none;}.ap.active{display:block;}
+
+/* calendar */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.cal-title{font-family:'IM Fell English',serif;font-size:20px;color:var(--white);}
+.cal-nav{background:none;border:0.5px solid var(--dim);border-radius:8px;padding:5px 12px;cursor:pointer;color:var(--white);font-size:12px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:12px;}
+.cal-dow{text-align:center;font-size:9px;color:var(--muted);padding:3px 0;letter-spacing:1px;}
+.cal-dow.sat{color:var(--sky);}.cal-dow.sun{color:var(--danger);}
+.cal-day{min-height:50px;border:0.5px solid var(--n3);border-radius:8px;padding:3px;background:var(--n1);cursor:pointer;}
+.cal-day:active{background:var(--n2);}
+.cal-day.other{opacity:0.2;}
+.cal-day.today{border-color:var(--sky);}
+.cal-day.selected{border-color:var(--cyan);background:var(--n2);}
+.day-num{font-size:10px;font-weight:500;color:var(--white);}
+.cal-day.sat .day-num{color:var(--sky);}
+.cal-day.sun .day-num{color:var(--danger);}
+.cal-day.today .day-num{color:var(--sky);}
+.ev-pill{font-size:8px;margin-top:1px;padding:1px 3px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.day-detail{background:var(--n1);border-radius:14px;border:0.5px solid var(--dim);padding:12px;margin-bottom:12px;}
+.day-detail-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.day-detail-title{font-family:'IM Fell English',serif;font-size:16px;}
+.add-ev-btn{padding:6px 13px;border:none;border-radius:50px;background:var(--sky);color:var(--n0);cursor:pointer;font-size:10px;font-weight:500;}
+.ev-item{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:8px;margin-bottom:5px;background:var(--n2);}
+.ev-color-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.ev-item-title{flex:1;font-size:13px;}
+.ev-item-time{font-size:10px;color:var(--muted);}
+.ev-handle{color:var(--muted);font-size:13px;cursor:grab;padding:0 2px;touch-action:none;}
+.ev-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;padding:2px 5px;}
+.ev-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 0;}
+.ev-form{background:var(--n2);border-radius:12px;padding:12px;margin-bottom:8px;border:0.5px solid var(--dim);}
+.form-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+.form-row label{font-size:10px;color:var(--muted);min-width:36px;}
+.form-inp{flex:1;padding:7px 8px;border:none;border-bottom:0.5px solid var(--dim);background:transparent;color:var(--white);font-size:13px;outline:none;}
+.color-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.c-chip{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+.c-chip.sel{border-color:white;transform:scale(1.2);}
+.form-btns{display:flex;gap:8px;}
+.f-save{flex:1;padding:9px;border:none;border-radius:50px;background:var(--sky);color:var(--n0);cursor:pointer;font-size:11px;font-weight:500;}
+.f-cancel{flex:1;padding:9px;border:1px solid var(--dim);border-radius:50px;background:none;color:var(--muted);cursor:pointer;font-size:11px;}
+
+/* today sheet */
+.sheet-ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(3,8,18,0.88);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{background:var(--n1);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:75vh;display:flex;flex-direction:column;}
+.sheet-handle{width:36px;height:3px;background:var(--dim);border-radius:2px;margin:10px auto 0;}
+.sheet-hdr{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--n3);}
+.sheet-ttl{font-family:'IM Fell English',serif;font-size:17px;}
+.sheet-cls{background:none;border:none;cursor:pointer;font-size:17px;color:var(--muted);}
+.sheet-body{overflow-y:auto;flex:1;padding:10px 14px 20px;}
+.sheet-sec{font-size:9px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin:10px 0 6px;}
+.sheet-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--n2);border-radius:9px;margin-bottom:5px;}
+.do-btn{padding:5px 11px;border:none;border-radius:50px;cursor:pointer;font-size:10px;font-weight:500;background:var(--sky);color:var(--n0);white-space:nowrap;}
+.do-btn.done{background:var(--n3);color:var(--muted);}
+
+/* lists */
+.sec-title{font-family:'IM Fell English',serif;font-size:18px;margin-bottom:12px;}
+.add-row{display:flex;gap:8px;margin-bottom:12px;}
+.add-row input{flex:1;padding:8px 10px;border:none;border-bottom:0.5px solid var(--dim);background:transparent;color:var(--white);font-size:13px;outline:none;}
+.add-row button{padding:8px 14px;border:none;border-radius:50px;cursor:pointer;font-size:11px;font-weight:500;}
+.li{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--n1);border:0.5px solid var(--n3);border-radius:10px;margin-bottom:6px;}
+.li.done{opacity:0.35;}
+.li.done .li-lbl{text-decoration:line-through;}
+.li-lbl{flex:1;font-size:13px;}
+.li-time{font-size:10px;color:var(--muted);}
+.chk{width:16px;height:16px;cursor:pointer;}
+.xbtn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;}
+.btn-sky{background:var(--sky);color:var(--n0);}
+.btn-red{background:var(--danger);color:white;}
+.btn-green{background:var(--success);color:white;}
+
+/* places */
+.place-card{background:var(--n1);border:0.5px solid var(--n3);border-radius:12px;padding:12px;margin-bottom:10px;}
+.place-name{font-family:'IM Fell English',serif;font-size:16px;margin-bottom:3px;}
+.place-phone{font-size:11px;color:var(--muted);margin-bottom:7px;}
+.day-bs{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:5px;}
+.db{font-size:10px;padding:2px 6px;border-radius:20px;}
+.db.on{background:var(--n3);color:var(--cyan);}
+.db.off{background:var(--n2);color:var(--dim);}
+.add-place-btn{width:100%;padding:11px;border:0.5px dashed var(--dim);border-radius:12px;background:none;color:var(--muted);cursor:pointer;font-size:12px;letter-spacing:1px;margin-top:4px;}
+
+/* ===== FULLSCREEN ALERT ===== */
+.fs-alert{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;}
+.fs-alert.blue{background:rgba(0,50,110,0.98);}
+.fs-alert.yellow{background:rgba(70,45,0,0.98);}
+.fs-alert.red{background:rgba(90,8,8,0.98);}
+.fs-alert.today-reminder{background:rgba(6,14,26,0.98);}
+.fs-alert-tag{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:18px;}
+.fs-alert-title{font-family:'IM Fell English',serif;font-size:42px;color:white;margin-bottom:12px;line-height:1.15;}
+.fs-alert-body{font-size:15px;color:rgba(255,255,255,0.7);line-height:2;margin-bottom:44px;white-space:pre-line;}
+.fs-alert-time{font-family:'IM Fell English',serif;font-size:56px;color:white;margin-bottom:8px;}
+.fs-alert-btn{padding:16px 52px;border:none;border-radius:50px;cursor:pointer;font-size:14px;font-weight:500;letter-spacing:2px;text-transform:uppercase;}
+.fs-alert.blue .fs-alert-btn{background:#4A9CC7;color:#060E1A;}
+.fs-alert.yellow .fs-alert-btn{background:#C7A04A;color:#060E1A;}
+.fs-alert.red .fs-alert-btn{background:#C7504A;color:white;}
+.fs-alert.today-reminder .fs-alert-btn{background:#4A9CC7;color:#060E1A;}
+.place-form{background:var(--n2);border-radius:12px;padding:14px;margin-top:10px;border:0.5px solid var(--dim);}
+.pf-inp{width:100%;padding:8px;border:none;border-bottom:0.5px solid var(--dim);background:transparent;color:var(--white);font-size:13px;outline:none;margin-bottom:10px;}
+.pf-lbl{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;margin-top:4px;}
+.dow-btns{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}
+.dow-b{padding:5px 7px;border:1.5px solid var(--dim);border-radius:7px;cursor:pointer;font-size:11px;background:var(--n1);color:var(--muted);}
+.dow-b.on{background:var(--sky);color:var(--n0);border-color:var(--sky);}
+.allsel{width:100%;padding:6px;border:0.5px solid var(--dim);border-radius:7px;cursor:pointer;font-size:10px;background:var(--n1);color:var(--muted);margin-bottom:8px;}
+.time-slot-box{background:var(--n1);border-radius:9px;padding:10px;margin-bottom:8px;}
+.ts-row{display:flex;gap:6px;align-items:center;margin-top:7px;}
+.ts-row input[type=time]{flex:1;padding:6px;border:0.5px solid var(--dim);border-radius:7px;background:var(--n2);color:var(--white);font-size:12px;}
+.pf-btns{display:flex;gap:8px;margin-top:12px;}
+</style>
+</head>
+<body>
+
+<!-- WIDGET SCREEN -->
+<div class="screen active" id="screen-widget">
+  <div class="widget-screen">
+    <div class="widget-wrap">
+      <div class="widget-box" id="widget" onclick="onWidgetTap()">
+        <div id="wc"></div>
+        <div id="pop-slot"></div>
+      </div>
+    </div>
+    <button class="open-app-btn" onclick="openApp()">Open Calendar App</button>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div class="screen" id="screen-app">
+  <div class="app-header">
+    <div class="app-header-title" id="app-tab-title">Calendar</div>
+    <button class="back-btn" onclick="closeApp()">← Widget</button>
+  </div>
+  <div class="app-tabs">
+    <div class="app-tab active" onclick="showAppTab('cal',this)">Calendar</div>
+    <div class="app-tab" onclick="showAppTab('todo',this)">To Do</div>
+    <div class="app-tab" onclick="showAppTab('daily',this)">Daily</div>
+    <div class="app-tab" onclick="showAppTab('shop',this)">Shop</div>
+    <div class="app-tab" onclick="showAppTab('places',this)">Places</div>
+  </div>
+  <div class="app-content">
+
+    <!-- CALENDAR -->
+    <div class="ap active" id="ap-cal">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">＜</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button class="cal-nav" onclick="changeMonth(1)">＞</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div id="day-detail" style="display:none;" class="day-detail">
+        <div class="day-detail-hdr">
+          <div class="day-detail-title" id="day-detail-title"></div>
+          <button class="add-ev-btn" onclick="showEvForm()">＋ 追加</button>
+        </div>
+        <div id="ev-form-slot"></div>
+        <div id="ev-list"></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+        <span style="font-size:9px;padding:2px 6px;border-radius:3px;background:var(--n3);color:var(--cyan);">2日前</span>
+        <span style="font-size:9px;padding:2px 6px;border-radius:3px;background:#2A2010;color:var(--warn);">1日前</span>
+        <span style="font-size:9px;padding:2px 6px;border-radius:3px;background:#2A1010;color:var(--danger);">当日</span>
+        <button onclick="openTodaySheet()" style="margin-left:auto;padding:5px 13px;background:var(--n2);border:0.5px solid var(--sky);border-radius:50px;color:var(--sky);cursor:pointer;font-size:10px;letter-spacing:1px;">今日できること</button>
+      </div>
+    </div>
+
+    <!-- TODO -->
+    <div class="ap" id="ap-todo">
+      <div class="sec-title" id="todo-month-lbl"></div>
+      <div class="add-row"><input id="todo-inp" placeholder="今月やりたいこと..."/><button class="btn-sky" onclick="addTodo()">追加</button></div>
+      <div id="todo-list"></div>
+    </div>
+
+    <!-- DAILY -->
+    <div class="ap" id="ap-daily">
+      <div class="sec-title">毎日やること</div>
+      <div id="daily-list"></div>
+      <div class="add-row" style="flex-wrap:wrap;">
+        <input id="daily-inp" placeholder="例：筋トレ" style="min-width:100px;"/>
+        <input type="time" id="daily-time" style="width:86px;padding:7px;border:0.5px solid var(--dim);border-radius:8px;background:transparent;color:var(--white);font-size:12px;outline:none;"/>
+        <button class="btn-red" onclick="addDaily()">追加</button>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <div class="ap" id="ap-shop">
+      <div class="sec-title">買い物リスト</div>
+      <div class="add-row"><input id="shop-inp" placeholder="買うものを追加..."/><button class="btn-green" onclick="addShop()">追加</button></div>
+      <div id="shop-list"></div>
+    </div>
+
+    <!-- PLACES -->
+    <div class="ap" id="ap-places">
+      <div class="sec-title">行きつけの施設</div>
+      <div id="place-list"></div>
+      <button class="add-place-btn" onclick="showPlaceForm()">＋ 施設を追加する</button>
+      <div id="place-form-slot"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TODAY SHEET -->
+<div id="today-sheet-slot"></div>
+<!-- FULLSCREEN ALERT -->
+<div id="fs-alert-slot"></div>
+
+<script>
+// ====== DATA ======
+const DOW=['月','火','水','木','金','土','日'];
+const COLORS=['#4A9CC7','#64B8D4','#4A9C7A','#C7A04A','#C7504A','#C74A8A','#7A4AC7','#8090A8'];
+let nextId=100;
+let currentDate=new Date();
+let selectedDate=null;
+let newEvColor='#4A9CC7';
+let dragSrc=null;
+let pfDays=[];let pfAllSel=false;
+
+function pad(n){return String(n).padStart(2,'0');}
+function fmtRel(d){let dt=new Date();dt.setDate(dt.getDate()+d);return dt.toISOString().slice(0,10);}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function fmt(v){return '¥'+Math.round(v).toLocaleString();}
+
+// Load from localStorage
+function load(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+
+let events=load('mz_events',[
+  {id:1,title:'病院の予約',date:fmtRel(2),time:'14:00',color:'#C74A8A',order:0},
+  {id:2,title:'美容院',date:fmtRel(1),time:'11:00',color:'#4A9CC7',order:0},
+  {id:3,title:'友達とランチ',date:fmtRel(0),time:'12:30',color:'#4A9C7A',order:0},
+]);
+let todos=load('mz_todos',[{id:1,text:'歯医者に行く',done:false},{id:2,text:'本を読む',done:false}]);
+let dailyItems=load('mz_daily',[{id:1,text:'筋トレ',time:'07:00',done:false},{id:2,text:'薬を飲む',time:'08:00',done:false}]);
+let shopItems=load('mz_shop',[{id:1,text:'牛乳',done:false},{id:2,text:'シャンプー',done:false}]);
+let places=load('mz_places',[{id:1,name:'さくら歯科',phone:'045-123-4567',days:[1,2,4,5,6],slotA:{open:9,close:13},slotB:{open:14,close:18,on:true},note:'予約制'}]);
+
+// Widget state
+let wSt='sleep';
+let morningBal=null,currentBal=null,wakeTime=load('mz_wake',''),retH=20,retM=0;
+
+function saveAll(){
+  save('mz_events',events);save('mz_todos',todos);save('mz_daily',dailyItems);
+  save('mz_shop',shopItems);save('mz_places',places);save('mz_wake',wakeTime);
+}
+
+// ====== SCREENS ======
+function openApp(){
+  document.getElementById('screen-widget').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  renderCalendar();
+}
+function closeApp(){
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-widget').classList.add('active');
+}
+
+function showAppTab(p,el){
+  document.querySelectorAll('.ap').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.app-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('ap-'+p).classList.add('active');
+  if(el){el.classList.add('active');document.getElementById('app-tab-title').textContent=el.textContent;}
+  if(p==='todo')renderTodo();
+  if(p==='daily')renderDaily();
+  if(p==='shop')renderShop();
+  if(p==='places')renderPlaces();
+}
+
+// ====== WIDGET ======
+function renderWidget(){
+  const w=document.getElementById('widget');
+  w.style.background=wSt==='sleep'?'var(--n0)':'var(--n1)';
+  const wc=document.getElementById('wc');
+  if(wSt==='sleep'){
+    wc.innerHTML=`<div class="time-big live-clock">${ts()}</div>${wakeTime?`<div class="wake-sub">Wake · ${wakeTime}</div>`:''}<div class="tap-hint">— tap to wake —</div>`;
+    return;
+  }
+  const ST={ready:{tag:'準備中',main:'Ready To Go',sub:'筋トレしよう'},moving:{tag:'移動中',main:'On The Move',sub:'お気をつけて'},working:{tag:'STATUS',main:'At Work',sub:'仕事中'},going:{tag:'帰宅中',main:'Heading Home',sub:'買い物忘れずに'},home:{tag:'在宅',main:'Your Time',sub:'Back home'}};
+  const s=ST[wSt];
+  let extra='<div class="st-hint">— TAP TO CONTINUE —</div>';
+  if(wSt==='working')extra=`<button class="work-btn" onclick="event.stopPropagation();showPop('homeConf')">お疲れ様でした</button>`;
+  wc.innerHTML=`<div class="st-tag">${s.tag}</div><div class="st-main">${s.main}</div><div class="st-sub">${s.sub}</div><div class="divider"></div>${extra}`;
+}
+function ts(){const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
+function setWSt(s){wSt=s;renderWidget();updateBal();}
+function onWidgetTap(){
+  if(isPopOpen())return;
+  if(wSt==='sleep'){showPop('wake');return;}
+  if(wSt==='ready'){showPop('depart');return;}
+  if(wSt==='moving'){showPop('arrive');return;}
+  if(wSt==='working')return;
+  if(wSt==='going'){showPop('homeArrive');return;}
+  if(wSt==='home'){showPop('sleepInp');return;}
+}
+function isPopOpen(){return document.getElementById('pop-slot').innerHTML!=='';}
+function closePop(){document.getElementById('pop-slot').innerHTML='';}
+function updateBal(){
+  // balance shown in popup only now
+}
+function mkPop(inner){
+  document.getElementById('pop-slot').innerHTML=`<div class="pop-ov" onclick="closePop()"><div class="pop-box" onclick="event.stopPropagation()">${inner}</div></div>`;
+}
+function showPop(type){
+  if(type==='wake'){mkPop(`<div class="p-tag">おはようございます</div><div class="p-title">Good Morning</div><div class="p-desc">Are you ready?</div><div class="p-btns"><button class="p-yes" style="width:100%;" onclick="closePop();setWSt('ready');onWake()">Yes</button></div>`);return;}
+  if(type==='depart'){mkPop(`<div class="p-tag">よい一日を</div><div class="p-title">Shall We Depart?</div><div class="p-desc">気をつけて行ってらっしゃい</div><div class="p-btns"><button class="p-no" onclick="closePop()">まだ</button><button class="p-yes" onclick="closePop();setWSt('moving');setTimeout(()=>showPop('mBal'),300)">We're departing.</button></div>`);return;}
+  if(type==='mBal'){mkPop(`<div class="p-tag">残高確認</div><div class="p-title">Morning Balance</div><div class="p-desc">今朝の残高を記録しましょう</div><input class="p-inp" type="number" id="pv" placeholder="0" inputmode="numeric"/><div class="p-btns"><button class="p-no" onclick="closePop()">Skip</button><button class="p-yes" onclick="saveMBal()">記録する</button></div>`);return;}
+  if(type==='bal'){mkPop(`<div class="p-tag">残高確認</div><div class="p-title">Current Balance</div>${morningBal!==null?`<div class="p-desc">朝 · ${fmt(morningBal)}</div>`:'<div class="p-desc"> </div>'}<input class="p-inp" type="number" id="pv" placeholder="0" inputmode="numeric"/><div class="p-btns"><button class="p-no" onclick="closePop()">Cancel</button><button class="p-yes" onclick="saveBal()">記録する</button></div>`);return;}
+  if(type==='arrive'){
+    let hO='',mO='';
+    for(let h=17;h<=24;h++)hO+=`<div class="scroll-opt${h===retH?' sel':''}" onclick="selH(${h},this)">${pad(h)}</div>`;
+    for(let m=0;m<60;m+=5)mO+=`<div class="scroll-opt${m===retM?' sel':''}" onclick="selM(${m},this)">${pad(m)}</div>`;
+    mkPop(`<div class="p-tag">到着しましたか？</div><div class="p-title">Have You Arrived?</div><div class="p-desc">何時頃帰宅しますか？</div><div class="scroll-picker"><div class="scroll-col" id="hcol">${hO}</div><div class="scroll-sep">:</div><div class="scroll-col" id="mcol">${mO}</div></div><div class="p-btns"><button class="p-no" onclick="closePop();setWSt('working')">Skip</button><button class="p-yes" onclick="saveRet()">設定する</button></div>`);
+    setTimeout(()=>{const hc=document.getElementById('hcol');const mc=document.getElementById('mcol');if(hc){const s=hc.querySelector('.sel');if(s)hc.scrollTop=s.offsetTop-36;}if(mc){const s=mc.querySelector('.sel');if(s)mc.scrollTop=s.offsetTop-36;}},60);
+    return;
+  }
+  if(type==='homeConf'){mkPop(`<div class="p-tag">お疲れ様でした</div><div class="p-title">Good Work</div><div class="p-desc">帰宅を開始しますか？</div><div class="p-btns"><button class="p-no" onclick="closePop()">まだ</button><button class="p-yes" onclick="closePop();showPop('shopChk')">Yes</button></div>`);return;}
+  if(type==='shopChk'){
+    const items=shopItems.length===0?'<div style="text-align:center;padding:12px;font-size:11px;color:var(--muted);">リストは空です</div>':shopItems.map((it,i)=>`<div class="shop-pop-it${it.done?' done':''}"><input type="checkbox" class="shop-pop-chk" ${it.done?'checked':''} onchange="shopItems[${i}].done=this.checked;saveAll()"/><span class="shop-pop-lbl">${it.text}</span></div>`).join('');
+    mkPop(`<div class="p-tag">買い物リスト</div><div class="p-title">Shopping List</div><div class="shop-pop-list">${items}</div><div class="p-btns"><button class="p-yes" style="width:100%;" onclick="closePop();setWSt('going')">Enter</button></div>`);
+    return;
+  }
+  if(type==='homeArrive'){mkPop(`<div class="p-tag">お帰りなさい · Welcome Home</div><div class="p-title">Welcome Home</div><div class="p-desc">ゆっくり休んでください</div><div class="p-btns"><button class="p-no" onclick="closePop()">まだ</button><button class="p-yes" onclick="closePop();setWSt('home')">ただいま</button></div>`);return;}
+  if(type==='sleepInp'){mkPop(`<div class="p-tag">お疲れ様です</div><div class="p-title">Today's Record</div><div class="p-lbl">Tonight's Balance</div><input class="p-inp" type="number" id="psb" placeholder="0" inputmode="numeric"/><div class="p-lbl">明日の起床予定</div><input class="p-inp" type="time" id="pwk" style="font-size:18px;color:var(--white);font-family:'IM Fell English',serif;"/><div class="p-btns"><button class="p-no" onclick="closePop()">Skip</button><button class="p-yes" onclick="saveSleep()">Good Night</button></div>`);return;}
+}
+function selH(h,el){retH=h;document.querySelectorAll('#hcol .scroll-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+function selM(m,el){retM=m;document.querySelectorAll('#mcol .scroll-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+function saveMBal(){const v=parseInt(document.getElementById('pv').value);if(isNaN(v)||v<0){alert('金額を入力');return;}morningBal=v;currentBal=v;closePop();updateBal();renderWidget();}
+function saveBal(){const v=parseInt(document.getElementById('pv').value);if(isNaN(v)||v<0){alert('金額を入力');return;}currentBal=v;closePop();updateBal();}
+function saveRet(){closePop();setWSt('working');}
+function saveSleep(){
+  const v=parseInt(document.getElementById('psb').value);
+  const w=document.getElementById('pwk').value;
+  if(!isNaN(v)&&v>=0)currentBal=v;
+  if(w){wakeTime=w;saveAll();}
+  let msg='今夜も良い夢を';
+  if(morningBal!==null&&!isNaN(v)&&v>=0){const d=morningBal-v;if(d>0)msg='今日の出費 · '+fmt(d);else if(d<0)msg='今日の収支 · +'+fmt(Math.abs(d));}
+  closePop();
+  mkPop(`<div class="p-tag">Good Night</div><div class="p-title">${msg}</div>${w?`<div class="p-desc" style="margin-top:8px;">明日の起床 · ${w}</div>`:''}<div class="p-btns" style="margin-top:18px;"><button class="p-yes" style="width:100%;" onclick="doSleep()">Good Night</button></div>`);
+}
+function doSleep(){morningBal=null;currentBal=null;closePop();setWSt('sleep');}
+
+// ====== CALENDAR ======
+function changeMonth(d){currentDate.setMonth(currentDate.getMonth()+d);selectedDate=null;document.getElementById('day-detail').style.display='none';renderCalendar();}
+
+function renderCalendar(){
+  const year=currentDate.getFullYear(),month=currentDate.getMonth();
+  const mN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-title').textContent=mN[month]+' '+year;
+  document.getElementById('todo-month-lbl').textContent=year+'年'+(month+1)+'月のやりたいことリスト';
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  DOW.forEach((d,i)=>{let el=document.createElement('div');el.className='cal-dow'+(i===5?' sat':i===6?' sun':'');el.textContent=d;grid.appendChild(el);});
+  const today=todayStr();const todayDate=new Date(today);
+  let fd=new Date(year,month,1).getDay();fd=fd===0?6:fd-1;
+  const dim=new Date(year,month+1,0).getDate();const pdim=new Date(year,month,0).getDate();
+  for(let i=0;i<fd;i++){let el=document.createElement('div');el.className='cal-day other';el.innerHTML='<div class="day-num">'+(pdim-fd+1+i)+'</div>';grid.appendChild(el);}
+  for(let d=1;d<=dim;d++){
+    const ds=year+'-'+pad(month+1)+'-'+pad(d);
+    const dow=(fd+d-1)%7;
+    const diff=Math.round((new Date(ds)-todayDate)/86400000);
+    let el=document.createElement('div');
+    el.className='cal-day'+(dow===5?' sat':dow===6?' sun':'')+(ds===today?' today':'')+(ds===selectedDate?' selected':'');
+    el.innerHTML='<div class="day-num">'+d+'</div>';
+    el.onclick=()=>selectDay(ds);
+    const dayEvs=events.filter(ev=>ev.date===ds).sort((a,b)=>(a.order||0)-(b.order||0));
+    dayEvs.slice(0,3).forEach(ev=>{let pill=document.createElement('div');pill.className='ev-pill';pill.style.cssText=`background:${ev.color}22;color:${ev.color};border-left:2px solid ${ev.color};`;pill.textContent=ev.time+' '+ev.title;el.appendChild(pill);});
+    if(dayEvs.length>3){let m=document.createElement('div');m.style.cssText='font-size:8px;color:var(--muted);padding-left:2px;';m.textContent='+'+(dayEvs.length-3)+'件';el.appendChild(m);}
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(ds){
+  selectedDate=ds;renderCalendar();
+  const dd=document.getElementById('day-detail');dd.style.display='block';
+  const d=new Date(ds);const dn=['日','月','火','水','木','金','土'];
+  document.getElementById('day-detail-title').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+dn[d.getDay()]+'）';
+  document.getElementById('ev-form-slot').innerHTML='';
+  renderEvList();
+  dd.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderEvList(){
+  if(!selectedDate)return;
+  const list=document.getElementById('ev-list');
+  const dayEvs=events.filter(ev=>ev.date===selectedDate).sort((a,b)=>(a.order||0)-(b.order||0));
+  list.innerHTML='';
+  if(dayEvs.length===0){list.innerHTML='<div class="ev-empty">この日の予定はありません<br>「＋ 追加」をタップ</div>';return;}
+  dayEvs.forEach((ev)=>{
+    let item=document.createElement('div');item.className='ev-item';item.draggable=true;item.dataset.id=ev.id;
+    item.innerHTML=`<span class="ev-handle">⠿</span><span class="ev-color-dot" style="background:${ev.color};"></span><span class="ev-item-time">${ev.time}</span><span class="ev-item-title">${ev.title}</span><button class="ev-del" onclick="deleteEv(${ev.id})">✕</button>`;
+    item.addEventListener('dragstart',e=>{dragSrc=ev.id;e.dataTransfer.effectAllowed='move';item.style.opacity='0.5';});
+    item.addEventListener('dragend',()=>{item.style.opacity='1';});
+    item.addEventListener('dragover',e=>{e.preventDefault();item.style.background='var(--n3)';});
+    item.addEventListener('dragleave',()=>{item.style.background='';});
+    item.addEventListener('drop',e=>{
+      e.preventDefault();item.style.background='';
+      if(dragSrc===ev.id)return;
+      const sorted=events.filter(x=>x.date===selectedDate).sort((a,b)=>(a.order||0)-(b.order||0));
+      const si=sorted.findIndex(x=>x.id===dragSrc);const ti=sorted.findIndex(x=>x.id===ev.id);
+      const [moved]=sorted.splice(si,1);sorted.splice(ti,0,moved);
+      sorted.forEach((x,i)=>{const e=events.find(y=>y.id===x.id);if(e)e.order=i;});
+      saveAll();renderEvList();renderCalendar();
+    });
+    list.appendChild(item);
+  });
+}
+
+function deleteEv(id){events=events.filter(ev=>ev.id!==id);saveAll();renderEvList();renderCalendar();}
+
+function showEvForm(){
+  newEvColor='#4A9CC7';
+  const chips=COLORS.map(c=>`<div class="c-chip${c===newEvColor?' sel':''}" style="background:${c};" onclick="selColor('${c}',this)"></div>`).join('');
+  document.getElementById('ev-form-slot').innerHTML=`
+    <div class="ev-form">
+      <div class="form-row"><label>タイトル</label><input class="form-inp" id="new-ev-title" placeholder="例：歯医者"/></div>
+      <div class="form-row"><label>時間</label><input class="form-inp" id="new-ev-time" type="time" value="10:00"/></div>
+      <div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">カラー</div>
+      <div class="color-row" id="color-row">${chips}</div>
+      <div class="form-btns">
+        <button class="f-cancel" onclick="document.getElementById('ev-form-slot').innerHTML=''">キャンセル</button>
+        <button class="f-save" onclick="saveEv()">保存</button>
+      </div>
+    </div>`;
+}
+function selColor(hex,el){newEvColor=hex;document.querySelectorAll('.c-chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function saveEv(){
+  const title=document.getElementById('new-ev-title').value.trim();
+  const time=document.getElementById('new-ev-time').value;
+  if(!title){alert('タイトルを入力してください');return;}
+  if(!time){alert('開始時間は必須です');return;}
+  const maxOrd=events.filter(e=>e.date===selectedDate).reduce((m,e)=>Math.max(m,e.order||0),-1);
+  events.push({id:++nextId,title,date:selectedDate,time,color:newEvColor,order:maxOrd+1});
+  document.getElementById('ev-form-slot').innerHTML='';
+  saveAll();renderEvList();renderCalendar();
+}
+
+// ====== FULLSCREEN ALERTS ======
+let alertQueue=[];
+let alertShowing=false;
+
+function showFsAlert(type,tag,title,body,btnLabel,onOk){
+  const slot=document.getElementById('fs-alert-slot');
+  slot.innerHTML=`
+    <div class="fs-alert ${type}" id="fs-alert-inner">
+      <div class="fs-alert-tag">${tag}</div>
+      <div class="fs-alert-title">${title}</div>
+      <div class="fs-alert-body">${body}</div>
+      <button class="fs-alert-btn" id="fs-ok-btn">${btnLabel}</button>
+    </div>`;
+  document.getElementById('fs-ok-btn').onclick=()=>{
+    slot.innerHTML='';
+    alertShowing=false;
+    if(onOk)onOk();
+    processAlertQueue();
+  };
+  alertShowing=true;
+}
+
+function queueAlert(alertObj){
+  alertQueue.push(alertObj);
+  if(!alertShowing)processAlertQueue();
+}
+
+function processAlertQueue(){
+  if(alertQueue.length===0){alertShowing=false;return;}
+  const a=alertQueue.shift();
+  showFsAlert(a.type,a.tag,a.title,a.body,a.btn,a.onOk);
+}
+
+// Check event alerts (2 days before=blue, 1 day=yellow, today=red)
+function checkEventAlerts(){
+  if(wSt==='sleep')return; // no alerts while sleeping
+  const today=todayStr();
+  const todayDate=new Date(today);
+  const dismissed=load('mz_dismissed_alerts',[]);
+
+  events.forEach(ev=>{
+    const diff=Math.round((new Date(ev.date)-todayDate)/86400000);
+    let type=null,tag='',title='',body='',btn='';
+    if(diff===2){type='blue';tag='2日前のリマインダー';title=ev.title;body=`${ev.date.slice(5).replace('-','月')}日\n開始 ${ev.time}`;btn='確認しました';}
+    else if(diff===1){type='yellow';tag='明日の予定';title=ev.title;body=`明日 ${ev.time} 開始`;btn='確認しました';}
+    else if(diff===0){type='red';tag='本日の予定';title=ev.title;body=`今日 ${ev.time} 開始\n5分前にご確認ください`;btn='確認しました';}
+
+    if(type){
+      const key=`${ev.id}_${diff}_${today}`;
+      if(!dismissed.includes(key)){
+        queueAlert({type,tag,title,body,btn,onOk:()=>{
+          const d=load('mz_dismissed_alerts',[]);
+          if(!d.includes(key)){d.push(key);}
+          save('mz_dismissed_alerts',d);
+        }});
+      }
+    }
+  });
+}
+
+// 5-hour today reminder (only after wake, only when app active)
+let wakeTimestamp=load('mz_wake_ts',null);
+let lastReminderTs=load('mz_last_reminder',null);
+const FIVE_HOURS=5*60*60*1000;
+
+function onWake(){
+  wakeTimestamp=Date.now();
+  save('mz_wake_ts',wakeTimestamp);
+  lastReminderTs=null;
+  save('mz_last_reminder',null);
+}
+
+function checkTodayReminder(){
+  if(wSt==='sleep')return;
+  if(!wakeTimestamp)return;
+  const now=Date.now();
+  const sinceWake=now-wakeTimestamp;
+  if(sinceWake<FIVE_HOURS)return; // not yet 5h since wake
+  const sinceLastReminder=lastReminderTs?now-lastReminderTs:Infinity;
+  if(sinceLastReminder<FIVE_HOURS)return; // already reminded within 5h
+
+  // build reminder content
+  const today=todayStr();
+  const todayEvs=events.filter(ev=>ev.date===today).sort((a,b)=>(a.order||0)-(b.order||0));
+  const openPlaces=places.filter(pl=>isPlaceOpenSimple(pl,today));
+  const activeTodos=todos.filter(t=>!t.done);
+
+  if(todayEvs.length===0&&openPlaces.length===0&&activeTodos.length===0)return;
+
+  let lines=[];
+  if(todayEvs.length>0)lines.push('📅 予定：'+todayEvs.map(e=>e.time+' '+e.title).join('、'));
+  if(openPlaces.length>0)lines.push('🏥 今日行ける：'+openPlaces.map(p=>p.name).join('、'));
+  if(activeTodos.length>0)lines.push('✓ ToDo：'+activeTodos.slice(0,3).map(t=>t.text).join('、'));
+
+  lastReminderTs=now;
+  save('mz_last_reminder',lastReminderTs);
+
+  queueAlert({
+    type:'today-reminder',
+    tag:'5時間おきのリマインダー',
+    title:'今日の確認',
+    body:lines.join('\n'),
+    btn:'確認しました',
+    onOk:null
+  });
+}
+
+function isPlaceOpenSimple(pl,dateStr){
+  const d=new Date(dateStr);
+  const dow=d.getDay()===0?6:d.getDay()-1;
+  return pl.days.includes(dow);
+}
+
+// TODAY SHEET
+function openTodaySheet(){
+  const today=todayStr();const d=new Date();const dn=['日','月','火','水','木','金','土'];
+  const ttl=(d.getMonth()+1)+'月'+d.getDate()+'日（'+dn[d.getDay()]+'）';
+  const todayEvs=events.filter(ev=>ev.date===today).sort((a,b)=>(a.order||0)-(b.order||0));
+  const activeTodos=todos.filter(t=>!t.done);
+  let evHTML=todayEvs.length===0?'':`<div class="sheet-sec">今日の予定</div>`+todayEvs.map(ev=>`<div class="sheet-item"><span style="width:9px;height:9px;border-radius:50%;background:${ev.color};flex-shrink:0;display:inline-block;"></span><span style="font-size:10px;color:var(--muted);min-width:36px;">${ev.time}</span><span style="flex:1;font-size:13px;">${ev.title}</span></div>`).join('');
+  let tdHTML=activeTodos.length===0?'':`<div class="sheet-sec">今月のToDo</div>`+activeTodos.map(t=>`<div class="sheet-item"><span style="flex:1;font-size:13px;">${t.text}</span><button class="do-btn" onclick="this.textContent='やった!';this.classList.add('done');this.closest('.sheet-item').style.opacity='0.4'">今日やる</button></div>`).join('');
+  document.getElementById('today-sheet-slot').innerHTML=`
+    <div class="sheet-ov" onclick="if(event.target===this)this.remove()">
+      <div class="sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span class="sheet-ttl">${ttl}</span><button class="sheet-cls" onclick="document.getElementById('today-sheet-slot').innerHTML=''">×</button></div>
+        <div class="sheet-body">
+          ${evHTML}${tdHTML}
+          ${todayEvs.length===0&&activeTodos.length===0?'<div style="text-align:center;padding:20px;font-size:12px;color:var(--muted);">今日の予定はすべて完了！</div>':''}
+          <div style="text-align:center;padding:14px 0;"><button onclick="document.getElementById(\'today-sheet-slot\').innerHTML=\'\'" style="padding:7px 24px;border:0.5px solid var(--dim);border-radius:50px;background:none;color:var(--muted);cursor:pointer;font-size:11px;">閉じる</button></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// TODO
+function renderTodo(){
+  const list=document.getElementById('todo-list');list.innerHTML='';
+  todos.forEach((t,i)=>{
+    let el=document.createElement('div');el.className='li'+(t.done?' done':'');
+    el.innerHTML=`<input type="checkbox" class="chk" style="accent-color:var(--sky);" ${t.done?'checked':''} onchange="todos[${i}].done=this.checked;saveAll();renderTodo()"/><span class="li-lbl">${t.text}</span><button class="xbtn" onclick="todos.splice(${i},1);saveAll();renderTodo()">✕</button>`;
+    list.appendChild(el);
+  });
+}
+function addTodo(){const v=document.getElementById('todo-inp').value.trim();if(!v)return;todos.push({id:++nextId,text:v,done:false});document.getElementById('todo-inp').value='';saveAll();renderTodo();}
+
+// DAILY
+function renderDaily(){
+  const list=document.getElementById('daily-list');list.innerHTML='';
+  dailyItems.forEach((d,i)=>{
+    let el=document.createElement('div');el.className='li'+(d.done?' done':'');
+    el.innerHTML=`<input type="checkbox" class="chk" style="accent-color:var(--danger);" ${d.done?'checked':''} onchange="dailyItems[${i}].done=this.checked;saveAll();renderDaily()"/><span class="li-lbl">${d.text}</span><span class="li-time">${d.time}</span><button class="xbtn" onclick="dailyItems.splice(${i},1);saveAll();renderDaily()">✕</button>`;
+    list.appendChild(el);
+  });
+}
+function addDaily(){const v=document.getElementById('daily-inp').value.trim(),t=document.getElementById('daily-time').value;if(!v)return;dailyItems.push({id:++nextId,text:v,time:t||'--:--',done:false});document.getElementById('daily-inp').value='';document.getElementById('daily-time').value='';saveAll();renderDaily();}
+
+// SHOP
+function renderShop(){
+  const list=document.getElementById('shop-list');list.innerHTML='';
+  shopItems.forEach((s,i)=>{
+    let el=document.createElement('div');el.className='li'+(s.done?' done':'');
+    el.innerHTML=`<input type="checkbox" class="chk" style="accent-color:var(--success);" ${s.done?'checked':''} onchange="shopItems[${i}].done=this.checked;saveAll();renderShop()"/><span class="li-lbl">${s.text}</span><button class="xbtn" onclick="shopItems.splice(${i},1);saveAll();renderShop()">✕</button>`;
+    list.appendChild(el);
+  });
+}
+function addShop(){const v=document.getElementById('shop-inp').value.trim();if(!v)return;shopItems.push({id:++nextId,text:v,done:false});document.getElementById('shop-inp').value='';saveAll();renderShop();}
+
+// PLACES
+function renderPlaces(){
+  const list=document.getElementById('place-list');list.innerHTML='';
+  places.forEach((pl,i)=>{
+    let el=document.createElement('div');el.className='place-card';
+    const db=DOW.map((d,j)=>`<span class="db ${pl.days.includes(j)?'on':'off'}">${d}</span>`).join('');
+    let hrs='';
+    if(pl.slotA)hrs+='午前 '+pad(pl.slotA.open)+':00〜'+pad(pl.slotA.close)+':00';
+    if(pl.slotB&&pl.slotB.on)hrs+='　午後 '+pad(pl.slotB.open)+':00〜'+pad(pl.slotB.close)+':00';
+    el.innerHTML=`<div class="place-name">${pl.name}</div>${pl.phone?`<div class="place-phone">📞 ${pl.phone}</div>`:''}<div class="day-bs">${db}</div><div style="font-size:11px;color:var(--muted);">${hrs}</div>${pl.note?`<div style="font-size:10px;color:var(--dim);margin-top:2px;">${pl.note}</div>`:''}<button onclick="places.splice(${i},1);saveAll();renderPlaces();" style="margin-top:8px;font-size:10px;padding:3px 10px;border-radius:8px;border:0.5px solid var(--dim);background:none;color:var(--muted);cursor:pointer;">削除</button>`;
+    list.appendChild(el);
+  });
+}
+
+function showPlaceForm(){
+  pfDays=[];pfAllSel=false;
+  const dowBtns=DOW.map((d,i)=>`<button class="dow-b" id="pfb${i}" onclick="togglePfDay(${i})">${d}</button>`).join('');
+  document.getElementById('place-form-slot').innerHTML=`
+  <div class="place-form">
+    <div style="font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">施設を登録</div>
+    <input class="pf-inp" id="pf-name" placeholder="施設名（必須）"/>
+    <input class="pf-inp" id="pf-phone" placeholder="電話番号（任意）"/>
+    <div class="pf-lbl">営業曜日</div>
+    <button class="allsel" id="pf-allsel" onclick="togglePfAll()">全曜日を選択</button>
+    <div class="dow-btns">${dowBtns}</div>
+    <div class="pf-lbl">営業時間 A（午前）</div>
+    <div class="time-slot-box">
+      <div class="ts-row"><input type="time" id="pf-ao" value="09:00"/><span style="color:var(--muted);">〜</span><input type="time" id="pf-ac" value="13:00"/></div>
+    </div>
+    <div class="pf-lbl">営業時間 B（午後・任意）</div>
+    <div class="time-slot-box">
+      <div class="ts-row"><input type="time" id="pf-bo" value="14:00"/><span style="color:var(--muted);">〜</span><input type="time" id="pf-bc" value="18:00"/></div>
+    </div>
+    <input class="pf-inp" id="pf-note" placeholder="メモ（例：第2土曜休み）" style="margin-top:8px;"/>
+    <div class="pf-btns">
+      <button class="f-cancel" onclick="document.getElementById('place-form-slot').innerHTML=''">キャンセル</button>
+      <button class="f-save" onclick="savePlace()">登録</button>
+    </div>
+  </div>`;
+}
+function togglePfDay(i){
+  const btn=document.getElementById('pfb'+i);
+  if(pfDays.includes(i)){pfDays=pfDays.filter(x=>x!==i);btn.classList.remove('on');}
+  else{pfDays.push(i);btn.classList.add('on');}
+}
+function togglePfAll(){
+  pfAllSel=!pfAllSel;pfDays=pfAllSel?[0,1,2,3,4,5,6]:[];
+  document.getElementById('pf-allsel').textContent=pfAllSel?'全て解除':'全曜日を選択';
+  DOW.forEach((_,i)=>{const b=document.getElementById('pfb'+i);if(b){if(pfAllSel)b.classList.add('on');else b.classList.remove('on');}});
+}
+function savePlace(){
+  const name=document.getElementById('pf-name').value.trim();
+  if(!name){alert('施設名を入力してください');return;}
+  const toH=t=>parseInt(t.split(':')[0]);
+  places.push({id:++nextId,name,phone:document.getElementById('pf-phone').value.trim(),days:[...pfDays].sort(),slotA:{open:toH(document.getElementById('pf-ao').value),close:toH(document.getElementById('pf-ac').value)},slotB:{open:toH(document.getElementById('pf-bo').value),close:toH(document.getElementById('pf-bc').value),on:true},note:document.getElementById('pf-note').value.trim()});
+  document.getElementById('place-form-slot').innerHTML='';
+  saveAll();renderPlaces();
+}
+
+// ====== CLOCK ======
+setInterval(()=>{
+  document.querySelectorAll('.live-clock').forEach(el=>el.textContent=ts());
+  if(wSt==='sleep'&&wakeTime){
+    const[h,m]=wakeTime.split(':').map(Number);const n=new Date();
+    if(n.getHours()>h||(n.getHours()===h&&n.getMinutes()>=m))setWSt('ready');
+  }
+  checkEventAlerts();
+  checkTodayReminder();
+},60000);
+
+// ====== SERVICE WORKER ======
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ====== INIT ======
+renderWidget();
+// Check alerts on load (after short delay)
+setTimeout(()=>{
+  checkEventAlerts();
+  checkTodayReminder();
+},1500);
+</script>
+</body>
+</html>
